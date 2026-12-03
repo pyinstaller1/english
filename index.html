@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스위치 1, 2, 3 학습기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; margin: 0; padding: 0; background: #f4f6f9; }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* 고정 스위치 영역 */
+    .switch-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 2px solid #dbe2ea;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    button.sw {
+      padding: 12px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    button.sw.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    /* 선택된 1개만 보여주는 영역 */
+    .main-panel {
+      margin-left: 240px;
+      flex: 1;
+      padding: 24px;
+      max-width: 860px;
+    }
+
+    .card {
+      display: none; /* 번호 누르기 전엔 숨김, 누르면 1개만 표시 */
+      background: #fff;
+      border: 1px solid #dbe2ea;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card.show {
+      display: block;
+    }
+
+    .num { font-weight: bold; color: #2563eb; margin-bottom: 10px; }
+    #curImg {
+      display: none;
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .en {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .ko {
+      font-size: 1.05rem;
+      color: #334155;
+      margin-bottom: 16px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .switch-panel {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 2px solid #dbe2ea;
+      }
+      .main-panel {
+        margin-left: 0;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="switch-panel">
+      <div class="panel-title">스위치 선택</div>
+      <div class="grid" id="switchGrid"></div>
+    </aside>
+
+    <main class="main-panel">
+      <p id="guideText" style="color: #64748b;">1, 2, 3 중 하나를 누르면 해당 항목 1개만 표시됩니다.</p>
+
+      <div class="card" id="itemCard">
+        <div class="num" id="curNum"></div>
+        <img id="curImg" alt="참고 이미지" />
+        <div class="en" id="curEn"></div>
+        <div class="ko" id="curKo"></div>
+        <div class="controls">
+          <audio id="player" controls loop></audio>
+          <label><input type="checkbox" id="loopChk" checked /> 반복재생</label>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        en: `11111
+11111
+11111
+11111
+11111
+11111
+11111
+11111
+11111
+11111`,
+        ko: `1번 해석 1줄
+1번 해석 2줄
+1번 해석 3줄
+1번 해석 4줄
+1번 해석 5줄
+1번 해석 6줄
+1번 해석 7줄
+1번 해석 8줄
+1번 해석 9줄
+1번 해석 10줄`
+      },
+      {
+        en: `22222
+22222
+22222
+22222
+22222
+22222
+22222
+22222
+22222
+22222`,
+        ko: `2번 해석 1줄
+2번 해석 2줄
+2번 해석 3줄
+2번 해석 4줄
+2번 해석 5줄
+2번 해석 6줄
+2번 해석 7줄
+2번 해석 8줄
+2번 해석 9줄
+2번 해석 10줄`
+      },
+      {
+        en: `33333
+33333
+33333
+33333
+33333
+33333
+33333
+33333
+33333
+33333`,
+        ko: `3번 해석 1줄
+3번 해석 2줄
+3번 해석 3줄
+3번 해석 4줄
+3번 해석 5줄
+3번 해석 6줄
+3번 해석 7줄
+3번 해석 8줄
+3번 해석 9줄
+3번 해석 10줄`
+      }
+    ];
+
+    const TOTAL = ITEMS.length; // 1, 2, 3 스위치 생성
+    const guideText = document.getElementById("guideText");
+    const itemCard = document.getElementById("itemCard");
+    const player = document.getElementById("player");
+    const loopChk = document.getElementById("loopChk");
+    const curNum = document.getElementById("curNum");
+    const curImg = document.getElementById("curImg");
+    const curEn = document.getElementById("curEn");
+    const curKo = document.getElementById("curKo");
+    const switchGrid = document.getElementById("switchGrid");
+
+    loopChk.addEventListener("change", () => {
+      player.loop = loopChk.checked;
+    });
+
+    function getBaseName(n) {
+      return "01_" + String(n).padStart(3, "0");
+    }
+
+    function selectNumber(n) {
+      document.querySelectorAll("button.sw").forEach((b) => b.classList.remove("active"));
+      const targetBtn = document.getElementById("sw-" + n);
+      if (targetBtn) targetBtn.classList.add("active");
+
+      const item = ITEMS[n - 1] || { en: "", ko: "" };
+      const baseName = getBaseName(n);
+      const mp3Name = baseName + ".mp3";
+      const jpgName = baseName + ".jpg";
+
+      guideText.style.display = "none";
+      itemCard.classList.add("show");
+
+      curNum.textContent = n + "번 (" + baseName + ")";
+      curEn.textContent = item.en;
+      curKo.textContent = item.ko;
+
+      curImg.style.display = "none";
+      curImg.removeAttribute("src");
+      curImg.onload = () => {
+        curImg.style.display = "block";
+      };
+      curImg.onerror = () => {
+        curImg.style.display = "none";
+        curImg.removeAttribute("src");
+      };
+      curImg.src = jpgName;
+
+      player.src = mp3Name;
+      player.loop = loopChk.checked;
+      player.play().catch(() => {});
+    }
+
+    for (let i = 1; i <= TOTAL; i++) {
+      const btn = document.createElement("button");
+      btn.id = "sw-" + i;
+      btn.className = "sw";
+      btn.textContent = i;
+      btn.onclick = () => selectNumber(i);
+      switchGrid.appendChild(btn);
+    }
+  </script>
+</body>
+</html>
