@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>01_001 스위치 학습기</title>
+  <title>영어 회화</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -136,7 +135,12 @@
       margin-bottom: 16px;
       padding: 6px 8px;
       border-radius: 8px;
+      cursor: pointer;
       transition: background 0.15s;
+    }
+
+    .pair-block:hover {
+      background: #f1f5f9;
     }
 
     .pair-block:last-child {
@@ -178,6 +182,10 @@
     .speaker-other {
       background: #e2e8f0;
       color: #334155;
+    }
+
+    .speaker-spacer {
+      visibility: hidden;
     }
 
     /* 해석 줄 */
@@ -236,15 +244,6 @@
 
     button.tts-btn.stop {
       background: #dc2626;
-    }
-
-    audio {
-      display: none;
-      max-width: 100%;
-    }
-
-    audio.show {
-      display: block;
     }
 
     /* 스마트폰 / 좁은 화면 전용 최적화 */
@@ -330,7 +329,6 @@
           <button type="button" class="tts-btn" id="playBtn">재생</button>
           <button type="button" class="tts-btn pause" id="pauseBtn">일시정지</button>
           <button type="button" class="tts-btn stop" id="stopBtn">정지</button>
-          <audio id="player" controls loop></audio>
           <label><input type="checkbox" id="loopChk" checked /> 반복재생</label>
         </div>
       </div>
@@ -340,7 +338,7 @@
   <script>
     const ITEMS = [
       {
-        badge: "01_001 · 카페 주문",
+        badge: "001 · 카페 주문 (Ordering at a Cafe)",
         en: `A: Hi, can I get an iced latte, please?
 B: Sure. Would you like whole milk or oat milk?
 A: Oat milk, please. Thanks!`,
@@ -350,7 +348,7 @@ A: 귀리 우유로 주세요. 고마워요!`,
         vocab: `oat milk 귀리 우유   would you like ~? ~하시겠어요?`
       },
       {
-        badge: "01_002 · 길 찾기",
+        badge: "002 · 길 찾기 (Asking for Directions)",
         en: `A: Excuse me, is there a bank near here?
 B: Yes, there's one across the street.
 A: Oh, I see it now. Thank you!`,
@@ -360,7 +358,7 @@ A: 아, 이제 보이네요. 감사합니다!`,
         vocab: `across the street 길 건너편에   near here 이 근처에`
       },
       {
-        badge: "01_003 · 식당 메뉴 추천",
+        badge: "003 · 식당 메뉴 추천 (Menu Recommendation)",
         en: `A: What do you recommend here?
 B: The pasta is really popular today.
 A: Sounds good. I'll try that.`,
@@ -374,7 +372,6 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
     const TOTAL = ITEMS.length;
     const guideText = document.getElementById("guideText");
     const itemCard = document.getElementById("itemCard");
-    const player = document.getElementById("player");
     const playBtn = document.getElementById("playBtn");
     const pauseBtn = document.getElementById("pauseBtn");
     const stopBtn = document.getElementById("stopBtn");
@@ -390,16 +387,12 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
     let currentLineIndex = 0;
     let isPaused = false;
     let isStopped = true;
-    let useMp3 = false;
     let speakerVoiceMap = {};
     let loopTimer = null;
-
-    loopChk.addEventListener("change", () => {
-      player.loop = loopChk.checked;
-    });
+    let ttsSessionId = 0;
 
     function getBaseName(n) {
-      return "01_" + String(n).padStart(3, "0");
+      return String(n).padStart(3, "0");
     }
 
     function splitLines(block) {
@@ -463,14 +456,8 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       });
     }
 
-    function pauseAudio() {
-      if (useMp3) {
-        player.pause();
-        isPaused = true;
-        playBtn.textContent = "이어듣기";
-        return;
-      }
-
+    function pauseTts() {
+      ttsSessionId++;
       clearTimeout(loopTimer);
       isPaused = true;
       isStopped = false;
@@ -480,7 +467,8 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       playBtn.textContent = "이어듣기";
     }
 
-    function stopAudio() {
+    function stopTts() {
+      ttsSessionId++;
       clearTimeout(loopTimer);
       isPaused = false;
       isStopped = true;
@@ -491,12 +479,10 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
-      player.pause();
-      player.currentTime = 0;
     }
 
-    function speakLinesSequence(lines, index = 0) {
-      if (isStopped || isPaused || !("speechSynthesis" in window)) return;
+    function speakLinesSequence(lines, index = 0, sessionId = ttsSessionId) {
+      if (sessionId !== ttsSessionId || isStopped || isPaused || !("speechSynthesis" in window)) return;
       if (!lines || lines.length === 0) return;
 
       if (Object.keys(speakerVoiceMap).length === 0) {
@@ -506,12 +492,12 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       if (index >= lines.length) {
         currentLineIndex = 0;
         clearHighlight();
-        if (loopChk.checked && !isStopped && !isPaused) {
+        if (loopChk.checked && sessionId === ttsSessionId && !isStopped && !isPaused) {
           loopTimer = setTimeout(() => {
-            if (!isStopped && !isPaused) {
-              speakLinesSequence(lines, 0);
+            if (sessionId === ttsSessionId && !isStopped && !isPaused) {
+              speakLinesSequence(lines, 0, sessionId);
             }
-          }, 550);
+          }, 40);
         } else {
           playBtn.textContent = "재생";
         }
@@ -523,7 +509,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
 
       const { speaker, text } = extractSpeaker(lines[index]);
       if (!text) {
-        speakLinesSequence(lines, index + 1);
+        speakLinesSequence(lines, index + 1, sessionId);
         return;
       }
 
@@ -542,66 +528,71 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       const isSecondSpeaker = speaker === "B" || index % 2 === 1;
       if (pool.length <= 1) {
         utter.pitch = isSecondSpeaker ? 1.24 : 0.88;
-        utter.rate = isSecondSpeaker ? 0.98 : 0.92;
+        utter.rate = isSecondSpeaker ? 1.08 : 1.03;
       } else {
         utter.pitch = isSecondSpeaker ? 1.06 : 0.96;
-        utter.rate = 0.95;
+        utter.rate = isSecondSpeaker ? 1.07 : 1.04;
       }
 
       utter.onend = () => {
-        if (!isStopped && !isPaused) {
-          speakLinesSequence(lines, index + 1);
+        if (sessionId === ttsSessionId && !isStopped && !isPaused) {
+          speakLinesSequence(lines, index + 1, sessionId);
         }
       };
 
       utter.onerror = () => {
-        if (!isStopped && !isPaused) {
-          speakLinesSequence(lines, index + 1);
+        if (sessionId === ttsSessionId && !isStopped && !isPaused) {
+          speakLinesSequence(lines, index + 1, sessionId);
         }
       };
 
       window.speechSynthesis.speak(utter);
     }
 
-    function startPlayback(fromStart = false) {
+    function startTtsFromLine(idx) {
+      if (idx < 0 || idx >= currentEnLines.length) return;
+      ttsSessionId++;
+      const currentSession = ttsSessionId;
+
       clearTimeout(loopTimer);
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
 
+      currentLineIndex = idx;
       isStopped = false;
       isPaused = false;
       playBtn.textContent = "재생";
-
-      if (useMp3) {
-        if (fromStart) player.currentTime = 0;
-        player.loop = loopChk.checked;
-        player.play().catch(() => {});
-      } else {
-        buildSpeakerVoices(currentEnLines);
-        const startIdx = fromStart ? 0 : currentLineIndex;
-        speakLinesSequence(currentEnLines, startIdx);
-      }
+      buildSpeakerVoices(currentEnLines);
+      speakLinesSequence(currentEnLines, idx, currentSession);
     }
 
-    playBtn.addEventListener("click", () => startPlayback(false));
-    pauseBtn.addEventListener("click", pauseAudio);
-    stopBtn.addEventListener("click", stopAudio);
+    function startTts(fromStart = false) {
+      const startIdx = fromStart ? 0 : currentLineIndex;
+      startTtsFromLine(startIdx);
+    }
 
-    function appendFormattedLine(container, rawLine, className) {
+    playBtn.addEventListener("click", () => startTts(false));
+    pauseBtn.addEventListener("click", pauseTts);
+    stopBtn.addEventListener("click", stopTts);
+
+    function appendFormattedLine(container, rawLine, className, showSpeaker = true) {
       const div = document.createElement("div");
       div.className = className;
 
       const parsed = extractSpeaker(rawLine);
       if (parsed.speaker) {
         const tag = document.createElement("span");
-        tag.textContent = parsed.speaker + ":";
+        tag.textContent = parsed.speaker;
         if (parsed.speaker === "A") {
           tag.className = "speaker-tag speaker-a";
         } else if (parsed.speaker === "B") {
           tag.className = "speaker-tag speaker-b";
         } else {
           tag.className = "speaker-tag speaker-other";
+        }
+        if (!showSpeaker) {
+          tag.classList.add("speaker-spacer");
         }
         div.appendChild(tag);
         div.appendChild(document.createTextNode(parsed.text));
@@ -625,13 +616,14 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       for (let i = 0; i < maxLen; i++) {
         const pair = document.createElement("div");
         pair.className = "pair-block";
+        pair.addEventListener("click", () => startTtsFromLine(i));
 
         if (enList[i] !== undefined) {
-          appendFormattedLine(pair, enList[i], "line-en");
+          appendFormattedLine(pair, enList[i], "line-en", true);
         }
 
         if (koList[i] !== undefined) {
-          appendFormattedLine(pair, koList[i], "line-ko");
+          appendFormattedLine(pair, koList[i], "line-ko", false);
         }
 
         scriptBox.appendChild(pair);
@@ -639,7 +631,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
     }
 
     function selectNumber(n) {
-      stopAudio();
+      stopTts();
 
       document.querySelectorAll("button.sw").forEach((b) => b.classList.remove("active"));
       const targetBtn = document.getElementById("sw-" + n);
@@ -650,7 +642,6 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
 
       const item = ITEMS[n - 1] || { badge: "", en: "", ko: "", vocab: "" };
       const baseName = getBaseName(n);
-      const mp3Name = baseName + ".mp3";
       const jpgName = baseName + ".jpg";
 
       guideText.style.display = "none";
@@ -690,25 +681,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       };
       curImg.src = jpgName;
 
-      useMp3 = false;
-      player.classList.remove("show");
-      player.removeAttribute("src");
-
-      fetch(mp3Name, { method: "HEAD" })
-        .then((res) => {
-          if (res.ok) {
-            useMp3 = true;
-            player.src = mp3Name;
-            player.loop = loopChk.checked;
-            player.classList.add("show");
-            startPlayback(true);
-          } else {
-            startPlayback(true);
-          }
-        })
-        .catch(() => {
-          startPlayback(true);
-        });
+      startTts(true);
     }
 
     for (let i = 1; i <= TOTAL; i++) {
