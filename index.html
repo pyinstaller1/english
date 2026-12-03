@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>세로 1열 스위치 학습기</title>
+  <title>01_001 스위치 학습기</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: sans-serif; margin: 0; padding: 0; background: #f4f6f9; }
@@ -13,42 +13,45 @@
       min-height: 100vh;
     }
 
-    /* 고정 세로 1열 스위치 영역 */
+    /* 세로 1열 컴팩트 스위치 영역 */
     .switch-panel {
       position: fixed;
       top: 0;
       left: 0;
-      width: 150px;
+      width: 112px;
       height: 100vh;
       overflow-y: auto;
       background: #ffffff;
       border-right: 2px solid #dbe2ea;
-      padding: 12px;
+      padding: 8px 6px;
       z-index: 10;
     }
 
     .panel-title {
-      font-size: 0.95rem;
+      font-size: 0.8rem;
       font-weight: bold;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       text-align: center;
+      color: #475569;
     }
 
     .grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: 3px;
     }
 
     button.sw {
       width: 100%;
-      padding: 10px 0;
+      padding: 5px 4px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 4px;
       background: #fff;
       cursor: pointer;
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
     }
 
     button.sw.active {
@@ -59,9 +62,9 @@
 
     /* 선택된 1개만 보여주는 영역 */
     .main-panel {
-      margin-left: 150px;
+      margin-left: 112px;
       flex: 1;
-      padding: 24px;
+      padding: 20px 24px;
       max-width: 860px;
     }
 
@@ -77,29 +80,56 @@
       display: block;
     }
 
-    .num { font-weight: bold; color: #2563eb; margin-bottom: 10px; }
+    .num {
+      font-weight: bold;
+      color: #2563eb;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
     #curImg {
       display: none;
       max-width: 100%;
       max-height: 300px;
       border-radius: 8px;
-      margin-bottom: 14px;
-    }
-    .en {
-      font-size: 1.2rem;
-      font-weight: bold;
-      margin-bottom: 12px;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
-    .ko {
-      font-size: 1.05rem;
-      color: #334155;
       margin-bottom: 16px;
-      line-height: 1.5;
-      white-space: pre-line;
     }
-    .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    .script-box {
+      margin-bottom: 20px;
+    }
+
+    /* 영어 줄 스타일 (크게, 진한 색) */
+    .line-en {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #0f172a;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .line-en:first-child {
+      margin-top: 0;
+    }
+
+    /* 한글 해석 줄 스타일 (작게, 다른 색) */
+    .line-ko {
+      font-size: 0.96rem;
+      font-weight: normal;
+      color: #475569;
+      line-height: 1.45;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
 
     @media (max-width: 768px) {
       .layout { flex-direction: column; }
@@ -107,7 +137,7 @@
         position: static;
         width: 100%;
         height: auto;
-        max-height: 36vh;
+        max-height: 32vh;
         border-right: none;
         border-bottom: 2px solid #dbe2ea;
       }
@@ -121,7 +151,7 @@
 <body>
   <div class="layout">
     <aside class="switch-panel">
-      <div class="panel-title">스위치 목록</div>
+      <div class="panel-title">목록</div>
       <div class="grid" id="switchGrid"></div>
     </aside>
 
@@ -131,8 +161,7 @@
       <div class="card" id="itemCard">
         <div class="num" id="curNum"></div>
         <img id="curImg" alt="참고 이미지" />
-        <div class="en" id="curEn"></div>
-        <div class="ko" id="curKo"></div>
+        <div class="script-box" id="scriptBox"></div>
         <div class="controls">
           <audio id="player" controls loop></audio>
           <label><input type="checkbox" id="loopChk" checked /> 반복재생</label>
@@ -142,72 +171,49 @@
   </div>
 
   <script>
+    // 각 항목의 lines 배열에 [영어1, 해석1, 영어2, 해석2, ...] 순서로 넣으세요.
     const ITEMS = [
       {
-        en: `11111
-11111
-11111
-11111
-11111
-11111
-11111
-11111
-11111
-11111`,
-        ko: `1번 해석 1줄
-1번 해석 2줄
-1번 해석 3줄
-1번 해석 4줄
-1번 해석 5줄
-1번 해석 6줄
-1번 해석 7줄
-1번 해석 8줄
-1번 해석 9줄
-1번 해석 10줄`
+        lines: [
+          "1번 영어 1줄",
+          "1번 해석 1줄",
+          "1번 영어 2줄",
+          "1번 해석 2줄",
+          "1번 영어 3줄",
+          "1번 해석 3줄",
+          "1번 영어 4줄",
+          "1번 해석 4줄",
+          "1번 영어 5줄",
+          "1번 해석 5줄"
+        ]
       },
       {
-        en: `22222
-22222
-22222
-22222
-22222
-22222
-22222
-22222
-22222
-22222`,
-        ko: `2번 해석 1줄
-2번 해석 2줄
-2번 해석 3줄
-2번 해석 4줄
-2번 해석 5줄
-2번 해석 6줄
-2번 해석 7줄
-2번 해석 8줄
-2번 해석 9줄
-2번 해석 10줄`
+        lines: [
+          "2번 영어 1줄",
+          "2번 해석 1줄",
+          "2번 영어 2줄",
+          "2번 해석 2줄",
+          "2번 영어 3줄",
+          "2번 해석 3줄",
+          "2번 영어 4줄",
+          "2번 해석 4줄",
+          "2번 영어 5줄",
+          "2번 해석 5줄"
+        ]
       },
       {
-        en: `33333
-33333
-33333
-33333
-33333
-33333
-33333
-33333
-33333
-33333`,
-        ko: `3번 해석 1줄
-3번 해석 2줄
-3번 해석 3줄
-3번 해석 4줄
-3번 해석 5줄
-3번 해석 6줄
-3번 해석 7줄
-3번 해석 8줄
-3번 해석 9줄
-3번 해석 10줄`
+        lines: [
+          "3번 영어 1줄",
+          "3번 해석 1줄",
+          "3번 영어 2줄",
+          "3번 해석 2줄",
+          "3번 영어 3줄",
+          "3번 해석 3줄",
+          "3번 영어 4줄",
+          "3번 해석 4줄",
+          "3번 영어 5줄",
+          "3번 해석 5줄"
+        ]
       }
     ];
 
@@ -218,8 +224,7 @@
     const loopChk = document.getElementById("loopChk");
     const curNum = document.getElementById("curNum");
     const curImg = document.getElementById("curImg");
-    const curEn = document.getElementById("curEn");
-    const curKo = document.getElementById("curKo");
+    const scriptBox = document.getElementById("scriptBox");
     const switchGrid = document.getElementById("switchGrid");
 
     loopChk.addEventListener("change", () => {
@@ -230,12 +235,27 @@
       return "01_" + String(n).padStart(3, "0");
     }
 
+    // 한글 문자가 들어있으면 해석(ko), 아니면 영어(en)로 판별
+    function isKoreanLine(text) {
+      return /[가-힣]/.test(text);
+    }
+
+    function renderLines(lines) {
+      scriptBox.innerHTML = "";
+      (lines || []).forEach((line) => {
+        const div = document.createElement("div");
+        div.textContent = line;
+        div.className = isKoreanLine(line) ? "line-ko" : "line-en";
+        scriptBox.appendChild(div);
+      });
+    }
+
     function selectNumber(n) {
       document.querySelectorAll("button.sw").forEach((b) => b.classList.remove("active"));
       const targetBtn = document.getElementById("sw-" + n);
       if (targetBtn) targetBtn.classList.add("active");
 
-      const item = ITEMS[n - 1] || { en: "", ko: "" };
+      const item = ITEMS[n - 1] || { lines: [] };
       const baseName = getBaseName(n);
       const mp3Name = baseName + ".mp3";
       const jpgName = baseName + ".jpg";
@@ -243,9 +263,8 @@
       guideText.style.display = "none";
       itemCard.classList.add("show");
 
-      curNum.textContent = n + "번 (" + baseName + ")";
-      curEn.textContent = item.en;
-      curKo.textContent = item.ko;
+      curNum.textContent = baseName;
+      renderLines(item.lines);
 
       curImg.style.display = "none";
       curImg.removeAttribute("src");
@@ -264,10 +283,11 @@
     }
 
     for (let i = 1; i <= TOTAL; i++) {
+      const codeName = getBaseName(i);
       const btn = document.createElement("button");
       btn.id = "sw-" + i;
       btn.className = "sw";
-      btn.textContent = i;
+      btn.textContent = codeName;
       btn.onclick = () => selectNumber(i);
       switchGrid.appendChild(btn);
     }
