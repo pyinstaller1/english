@@ -24,7 +24,7 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 106px;
+      width: 92px;
       height: 100vh;
       overflow-y: auto;
       background: #ffffff;
@@ -55,7 +55,7 @@
       background: #fff;
       cursor: pointer;
       font-weight: bold;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -69,7 +69,7 @@
 
     /* 선택된 1개만 보여주는 영역 */
     .main-panel {
-      margin-left: 106px;
+      margin-left: 92px;
       flex: 1;
       padding: 20px 24px;
       max-width: 860px;
@@ -304,7 +304,7 @@
   <script>
     const ITEMS = [
       {
-        badge: "001 · 카페 주문 (Ordering at a Cafe)",
+        badge: "01 · 카페 주문 (Ordering at a Cafe)",
         en: `A: Hi, can I get an iced latte, please?
 B: Sure. Would you like whole milk or oat milk?
 A: Oat milk, please. Thanks!`,
@@ -314,7 +314,7 @@ A: 귀리 우유로 주세요. 고마워요!`,
         vocab: `oat milk 귀리 우유   would you like ~? ~하시겠어요?`
       },
       {
-        badge: "002 · 길 찾기 (Asking for Directions)",
+        badge: "02 · 길 찾기 (Asking for Directions)",
         en: `A: Excuse me, is there a bank near here?
 B: Yes, there's one across the street.
 A: Oh, I see it now. Thank you!`,
@@ -324,7 +324,7 @@ A: 아, 이제 보이네요. 감사합니다!`,
         vocab: `across the street 길 건너편에   near here 이 근처에`
       },
       {
-        badge: "003 · 식당 메뉴 추천 (Menu Recommendation)",
+        badge: "03 · 식당 메뉴 추천 (Menu Recommendation)",
         en: `A: What do you recommend here?
 B: The pasta is really popular today.
 A: Sounds good. I'll try that.`,
@@ -334,7 +334,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
         vocab: `recommend 추천하다   popular 인기 있는   sounds good 좋네요`
       },
       {
-        badge: "004 · 편의점 계산 (Paying at a Convenience Store)",
+        badge: "04 · 편의점 계산 (Paying at a Convenience Store)",
         en: `A: Can I pay by card here?
 B: Yes, please tap your card here.
 A: Do I need a bag? No, I'm good.`,
@@ -344,7 +344,7 @@ A: 봉투가 필요할까요? 아니요, 괜찮아요.`,
         vocab: `pay by card 카드로 결제하다   I'm good 괜찮아요`
       },
       {
-        badge: "005 · 지하철 탑승 (Taking the Subway)",
+        badge: "05 · 지하철 탑승 (Taking the Subway)",
         en: `A: Does this train go to City Hall?
 B: No, you need to transfer at the next stop.
 A: Got it. Thanks for the help!`,
@@ -354,7 +354,7 @@ A: 알겠어요. 도와주셔서 고마워요!`,
         vocab: `transfer 환승하다   the next stop 다음 역   got it 알겠어요`
       },
       {
-        badge: "006 · 택시 타기 (Taking a Taxi)",
+        badge: "06 · 택시 타기 (Taking a Taxi)",
         en: `A: Please take me to the train station.
 B: Sure. It takes about fifteen minutes.
 A: Great, no rush at all.`,
@@ -364,7 +364,7 @@ A: 좋아요, 전혀 급하지 않아요.`,
         vocab: `take me to ~ ~로 데려다주세요   no rush 급하지 않아요`
       },
       {
-        badge: "007 · 호텔 체크인 (Checking In at a Hotel)",
+        badge: "07 · 호텔 체크인 (Checking In at a Hotel)",
         en: `A: Hi, I have a reservation under Kim.
 B: Welcome. Here is your room key.
 A: What time is breakfast?`,
@@ -374,7 +374,7 @@ A: 아침 식사는 몇 시에 하나요?`,
         vocab: `reservation 예약   room key 객실 키`
       },
       {
-        badge: "008 · 시간 묻기 (Asking for the Time)",
+        badge: "08 · 시간 묻기 (Asking for the Time)",
         en: `A: Excuse me, what time is it?
 B: It's ten thirty right now.
 A: Thanks! I'm right on time.`,
@@ -382,6 +382,126 @@ A: Thanks! I'm right on time.`,
 B: 지금 10시 30분이에요.
 A: 고마워요! 딱 맞춰 왔네요.`,
         vocab: `what time is it? 몇 시인가요?   on time 정각에, 제시간에`
+      },
+      {
+        badge: "09 · 날씨 묻기 (Talking About the Weather)",
+        en: `A: It's really chilly outside today.
+B: Yeah, I heard it might rain later.
+A: Good thing I brought my umbrella.`,
+        ko: `A: 오늘 밖이 꽤 쌀쌀하네요.
+B: 응, 나중에 비가 올지도 모른대.
+A: 우산을 챙겨 오길 잘했네.`,
+        vocab: `chilly 쌀쌀한   umbrella 우산`
+      },
+      {
+        badge: "10 · 약속 잡기 (Making Plans)",
+        en: `A: Are you free this Friday evening?
+B: Let me check my schedule. Yes, I am!
+A: Let's grab dinner around seven.`,
+        ko: `A: 이번 금요일 저녁에 시간 있어요?
+B: 일정을 확인해 볼게요. 네, 시간 돼요!
+A: 7시쯤 저녁 먹어요.`,
+        vocab: `schedule 일정   grab dinner 저녁을 가볍게 먹다`
+      },
+      {
+        badge: "11 · 계산 요청 (Asking for the Bill)",
+        en: `A: Excuse me, could we get the check?
+B: Of course. Together or separate?
+A: Together, please. Thank you.`,
+        ko: `A: 실례합니다, 계산서 좀 주시겠어요?
+B: 물론이죠. 같이 계산할까요, 따로 할까요?
+A: 같이 할게요. 감사합니다.`,
+        vocab: `the check 계산서   separate 따로의, 별개의`
+      },
+      {
+        badge: "12 · 사진 부탁 (Asking for a Photo)",
+        en: `A: Could you take a picture of us?
+B: Sure! Just press that button.
+A: One, two, three. Cheese!`,
+        ko: `A: 저희 사진 좀 찍어 주시겠어요?
+B: 물론이죠! 저 버튼만 누르면 되나요?
+A: 하나, 둘, 셋. 김치!`,
+        vocab: `take a picture 사진을 찍다   button 버튼`
+      },
+      {
+        badge: "13 · 사이즈 문의 (Asking About Sizes)",
+        en: `A: Do you have this in a medium?
+B: Let me check in the back for you.
+A: Take your time. No hurry.`,
+        ko: `A: 이거 미디엄 사이즈 있나요?
+B: 뒤쪽 창고에 있는지 확인해 볼게요.
+A: 천천히 보세요. 서두르지 마세요.`,
+        vocab: `in the back 뒤쪽에   no hurry 서두를 것 없어요`
+      },
+      {
+        badge: "14 · 교환 문의 (Asking for an Exchange)",
+        en: `A: This shirt is a bit too small.
+B: No problem. We can exchange it.
+A: Could I get a large instead?`,
+        ko: `A: 이 셔츠가 조금 너무 작네요.
+B: 문제없어요. 교환해 드릴 수 있어요.
+A: 대신 라지 사이즈로 받을 수 있을까요?`,
+        vocab: `exchange 교환하다   instead 대신에`
+      },
+      {
+        badge: "15 · 와이파이 묻기 (Asking for Wi-Fi)",
+        en: `A: Is there free Wi-Fi here?
+B: Yes, the password is on the receipt.
+A: Found it. Thanks so much!`,
+        ko: `A: 여기 무료 와이파이 있나요?
+B: 네, 비밀번호는 영수증에 있어요.
+A: 찾았어요. 정말 고마워요!`,
+        vocab: `password 비밀번호   receipt 영수증`
+      },
+      {
+        badge: "16 · 컨디션 묻기 (Checking In on Health)",
+        en: `A: You don't look well. Are you okay?
+B: I have a mild headache today.
+A: You should get some rest.`,
+        ko: `A: 안색이 안 좋아 보여요. 괜찮아요?
+B: 오늘 두통이 살짝 있어요.
+A: 좀 쉬셔야겠어요.`,
+        vocab: `headache 두통   get some rest 좀 쉬다`
+      },
+      {
+        badge: "17 · 주말 계획 (Weekend Plans)",
+        en: `A: Any fun plans for the weekend?
+B: I'm going to watch a movie with friends.
+A: That sounds like a nice break.`,
+        ko: `A: 주말에 재밌는 계획 있어요?
+B: 친구들이랑 영화 보러 갈 거예요.
+A: 기분 전환으로 딱 좋겠네요.`,
+        vocab: `weekend 주말   break 휴식, 기분 전환`
+      },
+      {
+        badge: "18 · 도착 알림 (Arriving at a Meeting Spot)",
+        en: `A: Hi, I'm outside the coffee shop.
+B: Great! I'm walking over right now.
+A: Take your time. I'll wait here.`,
+        ko: `A: 안녕, 나 커피숍 앞에 도착했어.
+B: 좋아! 지금 걸어가고 있어.
+A: 천천히 와. 여기서 기다릴게.`,
+        vocab: `outside 밖에   right now 지금 당장`
+      },
+      {
+        badge: "19 · 위치 재확인 (Confirming a Location)",
+        en: `A: Is the subway entrance on the left?
+B: Yes, right past the bookstore.
+A: Got it. I'll head there now.`,
+        ko: `A: 지하철 입구가 왼쪽에 있나요?
+B: 네, 서점 지나자마자 바로 있어요.
+A: 알겠어요. 지금 그리로 갈게요.`,
+        vocab: `entrance 입구   head there 거기로 향하다`
+      },
+      {
+        badge: "20 · 작별 인사 (Saying Goodbye)",
+        en: `A: I have to get going now.
+B: Okay, drive safe and text me!
+A: Will do. See you next week!`,
+        ko: `A: 나 이제 가 봐야 해.
+B: 알겠어, 안전 운전하고 문자 보내!
+A: 그럴게. 다음 주에 봐!`,
+        vocab: `get going 출발하다, 가 보다   drive safe 안전 운전하다`
       }
     ];
 
@@ -417,7 +537,7 @@ A: 고마워요! 딱 맞춰 왔네요.`,
     ];
 
     function getBaseName(n) {
-      return String(n).padStart(3, "0");
+      return String(n).padStart(2, "0");
     }
 
     function splitLines(block) {
