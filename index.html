@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -6,29 +7,35 @@
   <title>01_001 스위치 학습기</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: sans-serif; margin: 0; padding: 0; background: #f4f6f9; }
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f6f9;
+      overflow-x: hidden;
+    }
 
     .layout {
       display: flex;
       min-height: 100vh;
     }
 
-    /* 세로 1열 컴팩트 스위치 영역 */
+    /* PC: 세로 1열 컴팩트 스위치 영역 */
     .switch-panel {
       position: fixed;
       top: 0;
       left: 0;
-      width: 112px;
+      width: 106px;
       height: 100vh;
       overflow-y: auto;
       background: #ffffff;
       border-right: 2px solid #dbe2ea;
-      padding: 8px 6px;
-      z-index: 10;
+      padding: 6px;
+      z-index: 20;
     }
 
     .panel-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: bold;
       margin-bottom: 6px;
       text-align: center;
@@ -38,7 +45,7 @@
     .grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 3px;
+      gap: 2px;
     }
 
     button.sw {
@@ -49,9 +56,10 @@
       background: #fff;
       cursor: pointer;
       font-weight: bold;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     button.sw.active {
@@ -62,10 +70,11 @@
 
     /* 선택된 1개만 보여주는 영역 */
     .main-panel {
-      margin-left: 112px;
+      margin-left: 106px;
       flex: 1;
       padding: 20px 24px;
       max-width: 860px;
+      min-width: 0;
     }
 
     .card {
@@ -80,11 +89,34 @@
       display: block;
     }
 
+    /* 카드 최상단 표시 */
+    .top-badge {
+      display: none;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      white-space: pre-wrap;
+    }
+
+    .top-badge.show {
+      display: block;
+    }
+
     .num {
+      display: none;
       font-weight: bold;
       color: #2563eb;
       margin-bottom: 12px;
       font-size: 0.95rem;
+    }
+
+    .num.show {
+      display: block;
     }
 
     #curImg {
@@ -96,54 +128,184 @@
     }
 
     .script-box {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
-    /* 영어 줄 스타일 (크게, 진한 색) */
+    /* 세트(영어 1줄 + 해석 1줄) 묶음 */
+    .pair-block {
+      margin-bottom: 16px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .pair-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .pair-block.speaking {
+      background: #eff6ff;
+    }
+
+    /* 영어 줄 */
     .line-en {
       font-size: 1.15rem;
       font-weight: bold;
-      color: #0f172a;
+      color: #111827;
       line-height: 1.45;
-      margin-top: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .line-en:first-child {
-      margin-top: 0;
+    .speaker-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-right: 6px;
     }
 
-    /* 한글 해석 줄 스타일 (작게, 다른 색) */
+    .speaker-a {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .speaker-b {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+
+    .speaker-other {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* 해석 줄 */
     .line-ko {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: normal;
-      color: #475569;
+      color: #be123c;
       line-height: 1.45;
-      margin-top: 2px;
-      margin-bottom: 6px;
+      margin-top: 3px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* 단어 정리 박스 */
+    .vocab-box {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      color: #1e293b;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .vocab-box.show {
+      display: block;
     }
 
     .controls {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      padding-top: 8px;
+      padding-top: 12px;
       border-top: 1px solid #e2e8f0;
     }
 
+    button.tts-btn {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.tts-btn.pause {
+      background: #d97706;
+    }
+
+    button.tts-btn.stop {
+      background: #dc2626;
+    }
+
+    audio {
+      display: none;
+      max-width: 100%;
+    }
+
+    audio.show {
+      display: block;
+    }
+
+    /* 스마트폰 / 좁은 화면 전용 최적화 */
     @media (max-width: 768px) {
-      .layout { flex-direction: column; }
+      .layout {
+        flex-direction: column;
+      }
+
       .switch-panel {
-        position: static;
+        position: sticky;
+        top: 0;
+        left: 0;
         width: 100%;
         height: auto;
-        max-height: 32vh;
         border-right: none;
         border-bottom: 2px solid #dbe2ea;
+        padding: 6px 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
       }
+
+      .panel-title {
+        display: none;
+      }
+
+      .grid {
+        display: flex;
+        flex-direction: row;
+        gap: 6px;
+        width: max-content;
+      }
+
+      button.sw {
+        width: auto;
+        padding: 7px 10px;
+        font-size: 0.82rem;
+        border-radius: 6px;
+      }
+
       .main-panel {
         margin-left: 0;
-        padding: 16px;
+        padding: 12px;
+        width: 100%;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 10px;
+      }
+
+      .line-en {
+        font-size: 1.05rem;
+      }
+
+      .line-ko {
+        font-size: 0.95rem;
+      }
+
+      .vocab-box {
+        font-size: 0.9rem;
+        padding: 10px 12px;
       }
     }
   </style>
@@ -156,13 +318,18 @@
     </aside>
 
     <main class="main-panel">
-      <p id="guideText" style="color: #64748b;">왼쪽 스위치를 누르면 해당 항목 1개만 표시됩니다.</p>
+      <p id="guideText" style="color: #64748b;">스위치를 누르면 해당 항목 1개만 표시됩니다.</p>
 
       <div class="card" id="itemCard">
+        <div class="top-badge" id="topBadge"></div>
         <div class="num" id="curNum"></div>
         <img id="curImg" alt="참고 이미지" />
         <div class="script-box" id="scriptBox"></div>
+        <div class="vocab-box" id="vocabBox"></div>
         <div class="controls">
+          <button type="button" class="tts-btn" id="playBtn">재생</button>
+          <button type="button" class="tts-btn pause" id="pauseBtn">일시정지</button>
+          <button type="button" class="tts-btn stop" id="stopBtn">정지</button>
           <audio id="player" controls loop></audio>
           <label><input type="checkbox" id="loopChk" checked /> 반복재생</label>
         </div>
@@ -171,49 +338,36 @@
   </div>
 
   <script>
-    // 각 항목의 lines 배열에 [영어1, 해석1, 영어2, 해석2, ...] 순서로 넣으세요.
     const ITEMS = [
       {
-        lines: [
-          "1번 영어 1줄",
-          "1번 해석 1줄",
-          "1번 영어 2줄",
-          "1번 해석 2줄",
-          "1번 영어 3줄",
-          "1번 해석 3줄",
-          "1번 영어 4줄",
-          "1번 해석 4줄",
-          "1번 영어 5줄",
-          "1번 해석 5줄"
-        ]
+        badge: "01_001 · 카페 주문",
+        en: `A: Hi, can I get an iced latte, please?
+B: Sure. Would you like whole milk or oat milk?
+A: Oat milk, please. Thanks!`,
+        ko: `A: 안녕하세요, 아이스 라떼 한 잔 주시겠어요?
+B: 네. 일반 우유로 드릴까요, 귀리 우유로 드릴까요?
+A: 귀리 우유로 주세요. 고마워요!`,
+        vocab: `oat milk 귀리 우유   would you like ~? ~하시겠어요?`
       },
       {
-        lines: [
-          "2번 영어 1줄",
-          "2번 해석 1줄",
-          "2번 영어 2줄",
-          "2번 해석 2줄",
-          "2번 영어 3줄",
-          "2번 해석 3줄",
-          "2번 영어 4줄",
-          "2번 해석 4줄",
-          "2번 영어 5줄",
-          "2번 해석 5줄"
-        ]
+        badge: "01_002 · 길 찾기",
+        en: `A: Excuse me, is there a bank near here?
+B: Yes, there's one across the street.
+A: Oh, I see it now. Thank you!`,
+        ko: `A: 실례합니다, 이 근처에 은행 있나요?
+B: 네, 길 건너편에 하나 있어요.
+A: 아, 이제 보이네요. 감사합니다!`,
+        vocab: `across the street 길 건너편에   near here 이 근처에`
       },
       {
-        lines: [
-          "3번 영어 1줄",
-          "3번 해석 1줄",
-          "3번 영어 2줄",
-          "3번 해석 2줄",
-          "3번 영어 3줄",
-          "3번 해석 3줄",
-          "3번 영어 4줄",
-          "3번 해석 4줄",
-          "3번 영어 5줄",
-          "3번 해석 5줄"
-        ]
+        badge: "01_003 · 식당 메뉴 추천",
+        en: `A: What do you recommend here?
+B: The pasta is really popular today.
+A: Sounds good. I'll try that.`,
+        ko: `A: 여기선 뭘 추천하시나요?
+B: 오늘 파스타가 정말 인기 있어요.
+A: 좋네요. 그걸로 먹어 볼게요.`,
+        vocab: `recommend 추천하다   popular 인기 있는   sounds good 좋네요`
       }
     ];
 
@@ -221,11 +375,24 @@
     const guideText = document.getElementById("guideText");
     const itemCard = document.getElementById("itemCard");
     const player = document.getElementById("player");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const stopBtn = document.getElementById("stopBtn");
     const loopChk = document.getElementById("loopChk");
+    const topBadge = document.getElementById("topBadge");
     const curNum = document.getElementById("curNum");
     const curImg = document.getElementById("curImg");
     const scriptBox = document.getElementById("scriptBox");
+    const vocabBox = document.getElementById("vocabBox");
     const switchGrid = document.getElementById("switchGrid");
+
+    let currentEnLines = [];
+    let currentLineIndex = 0;
+    let isPaused = false;
+    let isStopped = true;
+    let useMp3 = false;
+    let speakerVoiceMap = {};
+    let loopTimer = null;
 
     loopChk.addEventListener("change", () => {
       player.loop = loopChk.checked;
@@ -235,27 +402,253 @@
       return "01_" + String(n).padStart(3, "0");
     }
 
-    // 한글 문자가 들어있으면 해석(ko), 아니면 영어(en)로 판별
-    function isKoreanLine(text) {
-      return /[가-힣]/.test(text);
+    function splitLines(block) {
+      if (Array.isArray(block)) {
+        return block.map((s) => String(s).replace(/\r$/, "")).filter((s) => s.trim().length > 0);
+      }
+      if (typeof block === "string") {
+        return block.split(/\r?\n/).filter((s) => s.trim().length > 0);
+      }
+      return [];
     }
 
-    function renderLines(lines) {
-      scriptBox.innerHTML = "";
-      (lines || []).forEach((line) => {
-        const div = document.createElement("div");
-        div.textContent = line;
-        div.className = isKoreanLine(line) ? "line-ko" : "line-en";
-        scriptBox.appendChild(div);
+    function extractSpeaker(line) {
+      const m = line.trim().match(/^([A-Za-z0-9가-힣]+)\s*:\s*(.*)$/);
+      if (!m) return { speaker: "", text: line.trim() };
+      return { speaker: m[1].toUpperCase(), text: m[2].trim() };
+    }
+
+    function getUsEnglishVoices() {
+      if (!("speechSynthesis" in window)) return [];
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      const usVoices = allVoices.filter((v) => /^en[-_]US$/i.test(v.lang));
+      if (usVoices.length > 0) return usVoices;
+      return allVoices.filter((v) => /^en(-|_|$)/i.test(v.lang));
+    }
+
+    function buildSpeakerVoices(lines) {
+      speakerVoiceMap = {};
+      const pool = getUsEnglishVoices();
+
+      const speakers = [];
+      lines.forEach((line) => {
+        const { speaker } = extractSpeaker(line);
+        if (speaker && !speakers.includes(speaker)) {
+          speakers.push(speaker);
+        }
+      });
+
+      speakers.forEach((spk, idx) => {
+        speakerVoiceMap[spk] = pool.length > 0 ? pool[idx % pool.length] : null;
       });
     }
 
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        if (currentEnLines.length > 0) {
+          buildSpeakerVoices(currentEnLines);
+        }
+      };
+    }
+
+    function highlightSpeakingLine(idx) {
+      document.querySelectorAll(".pair-block").forEach((el, i) => {
+        el.classList.toggle("speaking", i === idx);
+      });
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll(".pair-block").forEach((el) => {
+        el.classList.remove("speaking");
+      });
+    }
+
+    function pauseAudio() {
+      if (useMp3) {
+        player.pause();
+        isPaused = true;
+        playBtn.textContent = "이어듣기";
+        return;
+      }
+
+      clearTimeout(loopTimer);
+      isPaused = true;
+      isStopped = false;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      playBtn.textContent = "이어듣기";
+    }
+
+    function stopAudio() {
+      clearTimeout(loopTimer);
+      isPaused = false;
+      isStopped = true;
+      currentLineIndex = 0;
+      clearHighlight();
+      playBtn.textContent = "재생";
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      player.pause();
+      player.currentTime = 0;
+    }
+
+    function speakLinesSequence(lines, index = 0) {
+      if (isStopped || isPaused || !("speechSynthesis" in window)) return;
+      if (!lines || lines.length === 0) return;
+
+      if (Object.keys(speakerVoiceMap).length === 0) {
+        buildSpeakerVoices(lines);
+      }
+
+      if (index >= lines.length) {
+        currentLineIndex = 0;
+        clearHighlight();
+        if (loopChk.checked && !isStopped && !isPaused) {
+          loopTimer = setTimeout(() => {
+            if (!isStopped && !isPaused) {
+              speakLinesSequence(lines, 0);
+            }
+          }, 550);
+        } else {
+          playBtn.textContent = "재생";
+        }
+        return;
+      }
+
+      currentLineIndex = index;
+      highlightSpeakingLine(index);
+
+      const { speaker, text } = extractSpeaker(lines[index]);
+      if (!text) {
+        speakLinesSequence(lines, index + 1);
+        return;
+      }
+
+      const pool = getUsEnglishVoices();
+      let chosenVoice = speakerVoiceMap[speaker] || null;
+      if (!chosenVoice && pool.length > 0) {
+        chosenVoice = pool[index % pool.length];
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      if (chosenVoice) {
+        utter.voice = chosenVoice;
+      }
+
+      const isSecondSpeaker = speaker === "B" || index % 2 === 1;
+      if (pool.length <= 1) {
+        utter.pitch = isSecondSpeaker ? 1.24 : 0.88;
+        utter.rate = isSecondSpeaker ? 0.98 : 0.92;
+      } else {
+        utter.pitch = isSecondSpeaker ? 1.06 : 0.96;
+        utter.rate = 0.95;
+      }
+
+      utter.onend = () => {
+        if (!isStopped && !isPaused) {
+          speakLinesSequence(lines, index + 1);
+        }
+      };
+
+      utter.onerror = () => {
+        if (!isStopped && !isPaused) {
+          speakLinesSequence(lines, index + 1);
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startPlayback(fromStart = false) {
+      clearTimeout(loopTimer);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      isStopped = false;
+      isPaused = false;
+      playBtn.textContent = "재생";
+
+      if (useMp3) {
+        if (fromStart) player.currentTime = 0;
+        player.loop = loopChk.checked;
+        player.play().catch(() => {});
+      } else {
+        buildSpeakerVoices(currentEnLines);
+        const startIdx = fromStart ? 0 : currentLineIndex;
+        speakLinesSequence(currentEnLines, startIdx);
+      }
+    }
+
+    playBtn.addEventListener("click", () => startPlayback(false));
+    pauseBtn.addEventListener("click", pauseAudio);
+    stopBtn.addEventListener("click", stopAudio);
+
+    function appendFormattedLine(container, rawLine, className) {
+      const div = document.createElement("div");
+      div.className = className;
+
+      const parsed = extractSpeaker(rawLine);
+      if (parsed.speaker) {
+        const tag = document.createElement("span");
+        tag.textContent = parsed.speaker + ":";
+        if (parsed.speaker === "A") {
+          tag.className = "speaker-tag speaker-a";
+        } else if (parsed.speaker === "B") {
+          tag.className = "speaker-tag speaker-b";
+        } else {
+          tag.className = "speaker-tag speaker-other";
+        }
+        div.appendChild(tag);
+        div.appendChild(document.createTextNode(parsed.text));
+      } else {
+        div.textContent = rawLine;
+      }
+
+      container.appendChild(div);
+    }
+
+    function renderPairLines(enBlock, koBlock) {
+      scriptBox.innerHTML = "";
+      const enList = splitLines(enBlock);
+      const koList = splitLines(koBlock);
+      currentEnLines = enList;
+      currentLineIndex = 0;
+      buildSpeakerVoices(enList);
+
+      const maxLen = Math.max(enList.length, koList.length);
+
+      for (let i = 0; i < maxLen; i++) {
+        const pair = document.createElement("div");
+        pair.className = "pair-block";
+
+        if (enList[i] !== undefined) {
+          appendFormattedLine(pair, enList[i], "line-en");
+        }
+
+        if (koList[i] !== undefined) {
+          appendFormattedLine(pair, koList[i], "line-ko");
+        }
+
+        scriptBox.appendChild(pair);
+      }
+    }
+
     function selectNumber(n) {
+      stopAudio();
+
       document.querySelectorAll("button.sw").forEach((b) => b.classList.remove("active"));
       const targetBtn = document.getElementById("sw-" + n);
-      if (targetBtn) targetBtn.classList.add("active");
+      if (targetBtn) {
+        targetBtn.classList.add("active");
+        targetBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
 
-      const item = ITEMS[n - 1] || { lines: [] };
+      const item = ITEMS[n - 1] || { badge: "", en: "", ko: "", vocab: "" };
       const baseName = getBaseName(n);
       const mp3Name = baseName + ".mp3";
       const jpgName = baseName + ".jpg";
@@ -263,8 +656,28 @@
       guideText.style.display = "none";
       itemCard.classList.add("show");
 
-      curNum.textContent = baseName;
-      renderLines(item.lines);
+      const hasBadge = Boolean(item.badge && item.badge.trim());
+      if (hasBadge) {
+        topBadge.textContent = item.badge;
+        topBadge.classList.add("show");
+        curNum.textContent = "";
+        curNum.classList.remove("show");
+      } else {
+        topBadge.textContent = "";
+        topBadge.classList.remove("show");
+        curNum.textContent = baseName;
+        curNum.classList.add("show");
+      }
+
+      renderPairLines(item.en, item.ko);
+
+      if (item.vocab && item.vocab.trim()) {
+        vocabBox.textContent = item.vocab;
+        vocabBox.classList.add("show");
+      } else {
+        vocabBox.textContent = "";
+        vocabBox.classList.remove("show");
+      }
 
       curImg.style.display = "none";
       curImg.removeAttribute("src");
@@ -277,9 +690,25 @@
       };
       curImg.src = jpgName;
 
-      player.src = mp3Name;
-      player.loop = loopChk.checked;
-      player.play().catch(() => {});
+      useMp3 = false;
+      player.classList.remove("show");
+      player.removeAttribute("src");
+
+      fetch(mp3Name, { method: "HEAD" })
+        .then((res) => {
+          if (res.ok) {
+            useMp3 = true;
+            player.src = mp3Name;
+            player.loop = loopChk.checked;
+            player.classList.add("show");
+            startPlayback(true);
+          } else {
+            startPlayback(true);
+          }
+        })
+        .catch(() => {
+          startPlayback(true);
+        });
     }
 
     for (let i = 1; i <= TOTAL; i++) {
