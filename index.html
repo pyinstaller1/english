@@ -366,6 +366,56 @@ A: Sounds good. I'll try that.`,
 B: 오늘 파스타가 정말 인기 있어요.
 A: 좋네요. 그걸로 먹어 볼게요.`,
         vocab: `recommend 추천하다   popular 인기 있는   sounds good 좋네요`
+      },
+      {
+        badge: "004 · 편의점 계산 (Paying at a Convenience Store)",
+        en: `A: Can I pay by card here?
+B: Yes, please tap your card here.
+A: Do I need a bag? No, I'm good.`,
+        ko: `A: 여기서 카드로 결제할 수 있나요?
+B: 네, 여기에 카드를 대 주세요.
+A: 봉투가 필요할까요? 아니요, 괜찮아요.`,
+        vocab: `pay by card 카드로 결제하다   I'm good 괜찮아요`
+      },
+      {
+        badge: "005 · 지하철 탑승 (Taking the Subway)",
+        en: `A: Does this train go to City Hall?
+B: No, you need to transfer at the next stop.
+A: Got it. Thanks for the help!`,
+        ko: `A: 이 열차가 시청으로 가나요?
+B: 아니요, 다음 역에서 환승하셔야 해요.
+A: 알겠어요. 도와주셔서 고마워요!`,
+        vocab: `transfer 환승하다   the next stop 다음 역   got it 알겠어요`
+      },
+      {
+        badge: "006 · 택시 타기 (Taking a Taxi)",
+        en: `A: Please take me to the train station.
+B: Sure. It takes about fifteen minutes.
+A: Great, no rush at all.`,
+        ko: `A: 기차역으로 가 주세요.
+B: 네. 15분 정도 걸려요.
+A: 좋아요, 전혀 급하지 않아요.`,
+        vocab: `take me to ~ ~로 데려다주세요   no rush 급하지 않아요`
+      },
+      {
+        badge: "007 · 호텔 체크인 (Checking In at a Hotel)",
+        en: `A: Hi, I have a reservation under Kim.
+B: Welcome. Here is your room key.
+A: What time is breakfast?`,
+        ko: `A: 안녕하세요, 김 이름으로 예약했어요.
+B: 환영합니다. 여기 객실 키입니다.
+A: 아침 식사는 몇 시에 하나요?`,
+        vocab: `reservation 예약   room key 객실 키`
+      },
+      {
+        badge: "008 · 시간 묻기 (Asking for the Time)",
+        en: `A: Excuse me, what time is it?
+B: It's ten thirty right now.
+A: Thanks! I'm right on time.`,
+        ko: `A: 실례합니다, 지금 몇 시인가요?
+B: 지금 10시 30분이에요.
+A: 고마워요! 딱 맞춰 왔네요.`,
+        vocab: `what time is it? 몇 시인가요?   on time 정각에, 제시간에`
       }
     ];
 
@@ -383,13 +433,27 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
     const vocabBox = document.getElementById("vocabBox");
     const switchGrid = document.getElementById("switchGrid");
 
+    let currentItemNumber = 1;
     let currentEnLines = [];
     let currentLineIndex = 0;
     let isPaused = false;
     let isStopped = true;
     let speakerVoiceMap = {};
+    let speakerGenderMap = {};
     let loopTimer = null;
     let ttsSessionId = 0;
+
+    const FEMALE_HINTS = [
+      "female", "woman", "girl", "samantha", "victoria", "zira", "susan",
+      "jenny", "aria", "michelle", "monica", "allison", "ava", "karen",
+      "moira", "tessa", "fiona", "serena", "libby", "sonia", "natasha"
+    ];
+
+    const MALE_HINTS = [
+      "male", "man", "boy", "david", "mark", "guy", "christopher",
+      "aaron", "alex", "daniel", "fred", "jorge", "arthur", "ryan",
+      "liam", "nathan", "thomas", "brian", "eric", "steffan"
+    ];
 
     function getBaseName(n) {
       return String(n).padStart(3, "0");
@@ -419,9 +483,25 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       return allVoices.filter((v) => /^en(-|_|$)/i.test(v.lang));
     }
 
-    function buildSpeakerVoices(lines) {
+    function detectVoiceGender(voice) {
+      const name = (voice && voice.name ? voice.name : "").toLowerCase();
+      if (FEMALE_HINTS.some((h) => name.includes(h))) return "female";
+      if (MALE_HINTS.some((h) => name.includes(h))) return "male";
+      return "unknown";
+    }
+
+    function buildSpeakerVoices(lines, itemNumber = currentItemNumber) {
       speakerVoiceMap = {};
+      speakerGenderMap = {};
+
       const pool = getUsEnglishVoices();
+      const femalePool = pool.filter((v) => detectVoiceGender(v) === "female");
+      const malePool = pool.filter((v) => detectVoiceGender(v) === "male");
+
+      // 홀수 번호: A = 여자 먼저, B = 남자 / 짝수 번호: A = 남자 먼저, B = 여자
+      const isOdd = itemNumber % 2 === 1;
+      const firstGender = isOdd ? "female" : "male";
+      const secondGender = isOdd ? "male" : "female";
 
       const speakers = [];
       lines.forEach((line) => {
@@ -432,14 +512,25 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       });
 
       speakers.forEach((spk, idx) => {
-        speakerVoiceMap[spk] = pool.length > 0 ? pool[idx % pool.length] : null;
+        const targetGender = idx === 0 ? firstGender : idx === 1 ? secondGender : idx % 2 === 0 ? firstGender : secondGender;
+        speakerGenderMap[spk] = targetGender;
+
+        let chosen = null;
+        if (targetGender === "female" && femalePool.length > 0) {
+          chosen = femalePool[idx % femalePool.length];
+        } else if (targetGender === "male" && malePool.length > 0) {
+          chosen = malePool[idx % malePool.length];
+        } else if (pool.length > 0) {
+          chosen = pool[idx % pool.length];
+        }
+        speakerVoiceMap[spk] = chosen;
       });
     }
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = () => {
         if (currentEnLines.length > 0) {
-          buildSpeakerVoices(currentEnLines);
+          buildSpeakerVoices(currentEnLines, currentItemNumber);
         }
       };
     }
@@ -486,7 +577,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       if (!lines || lines.length === 0) return;
 
       if (Object.keys(speakerVoiceMap).length === 0) {
-        buildSpeakerVoices(lines);
+        buildSpeakerVoices(lines, currentItemNumber);
       }
 
       if (index >= lines.length) {
@@ -514,6 +605,10 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       }
 
       const pool = getUsEnglishVoices();
+      const isOdd = currentItemNumber % 2 === 1;
+      const isFirstSpeaker = speaker === "A" || index % 2 === 0;
+      const gender = speakerGenderMap[speaker] || (isFirstSpeaker ? (isOdd ? "female" : "male") : (isOdd ? "male" : "female"));
+
       let chosenVoice = speakerVoiceMap[speaker] || null;
       if (!chosenVoice && pool.length > 0) {
         chosenVoice = pool[index % pool.length];
@@ -525,14 +620,14 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
         utter.voice = chosenVoice;
       }
 
-      const isSecondSpeaker = speaker === "B" || index % 2 === 1;
-      if (pool.length <= 1) {
-        utter.pitch = isSecondSpeaker ? 1.24 : 0.88;
-        utter.rate = isSecondSpeaker ? 1.08 : 1.03;
+      const voiceGender = chosenVoice ? detectVoiceGender(chosenVoice) : "unknown";
+      if (voiceGender !== "unknown") {
+        utter.pitch = voiceGender === "female" ? 1.12 : 0.92;
       } else {
-        utter.pitch = isSecondSpeaker ? 1.06 : 0.96;
-        utter.rate = isSecondSpeaker ? 1.07 : 1.04;
+        utter.pitch = gender === "female" ? 1.22 : 0.88;
       }
+
+      utter.rate = isFirstSpeaker ? 1.04 : 1.07;
 
       utter.onend = () => {
         if (sessionId === ttsSessionId && !isStopped && !isPaused) {
@@ -563,7 +658,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       isStopped = false;
       isPaused = false;
       playBtn.textContent = "재생";
-      buildSpeakerVoices(currentEnLines);
+      buildSpeakerVoices(currentEnLines, currentItemNumber);
       speakLinesSequence(currentEnLines, idx, currentSession);
     }
 
@@ -609,7 +704,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
       const koList = splitLines(koBlock);
       currentEnLines = enList;
       currentLineIndex = 0;
-      buildSpeakerVoices(enList);
+      buildSpeakerVoices(enList, currentItemNumber);
 
       const maxLen = Math.max(enList.length, koList.length);
 
@@ -632,6 +727,7 @@ A: 좋네요. 그걸로 먹어 볼게요.`,
 
     function selectNumber(n) {
       stopTts();
+      currentItemNumber = n;
 
       document.querySelectorAll("button.sw").forEach((b) => b.classList.remove("active"));
       const targetBtn = document.getElementById("sw-" + n);
