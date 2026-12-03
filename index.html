@@ -127,7 +127,7 @@
     }
 
     .script-box {
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
 
     /* 세트(영어 1줄 + 해석 1줄) 묶음 */
@@ -206,7 +206,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px 14px;
-      margin-bottom: 18px;
+      margin-top: 14px;
       font-size: 0.95rem;
       color: #1e293b;
       line-height: 1.7;
@@ -216,34 +216,6 @@
 
     .vocab-box.show {
       display: block;
-    }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    button.tts-btn {
-      padding: 8px 13px;
-      border: none;
-      border-radius: 6px;
-      background: #2563eb;
-      color: #fff;
-      font-weight: bold;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    button.tts-btn.pause {
-      background: #d97706;
-    }
-
-    button.tts-btn.stop {
-      background: #dc2626;
     }
 
     /* 스마트폰 / 좁은 화면 전용 최적화 */
@@ -325,12 +297,6 @@
         <img id="curImg" alt="참고 이미지" />
         <div class="script-box" id="scriptBox"></div>
         <div class="vocab-box" id="vocabBox"></div>
-        <div class="controls">
-          <button type="button" class="tts-btn" id="playBtn">재생</button>
-          <button type="button" class="tts-btn pause" id="pauseBtn">일시정지</button>
-          <button type="button" class="tts-btn stop" id="stopBtn">정지</button>
-          <label><input type="checkbox" id="loopChk" checked /> 반복재생</label>
-        </div>
       </div>
     </main>
   </div>
@@ -422,10 +388,6 @@ A: 고마워요! 딱 맞춰 왔네요.`,
     const TOTAL = ITEMS.length;
     const guideText = document.getElementById("guideText");
     const itemCard = document.getElementById("itemCard");
-    const playBtn = document.getElementById("playBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const loopChk = document.getElementById("loopChk");
     const topBadge = document.getElementById("topBadge");
     const curNum = document.getElementById("curNum");
     const curImg = document.getElementById("curImg");
@@ -436,7 +398,6 @@ A: 고마워요! 딱 맞춰 왔네요.`,
     let currentItemNumber = 1;
     let currentEnLines = [];
     let currentLineIndex = 0;
-    let isPaused = false;
     let isStopped = true;
     let speakerVoiceMap = {};
     let speakerGenderMap = {};
@@ -498,7 +459,6 @@ A: 고마워요! 딱 맞춰 왔네요.`,
       const femalePool = pool.filter((v) => detectVoiceGender(v) === "female");
       const malePool = pool.filter((v) => detectVoiceGender(v) === "male");
 
-      // 홀수 번호: A = 여자 먼저, B = 남자 / 짝수 번호: A = 남자 먼저, B = 여자
       const isOdd = itemNumber % 2 === 1;
       const firstGender = isOdd ? "female" : "male";
       const secondGender = isOdd ? "male" : "female";
@@ -547,25 +507,12 @@ A: 고마워요! 딱 맞춰 왔네요.`,
       });
     }
 
-    function pauseTts() {
-      ttsSessionId++;
-      clearTimeout(loopTimer);
-      isPaused = true;
-      isStopped = false;
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      playBtn.textContent = "이어듣기";
-    }
-
     function stopTts() {
       ttsSessionId++;
       clearTimeout(loopTimer);
-      isPaused = false;
       isStopped = true;
       currentLineIndex = 0;
       clearHighlight();
-      playBtn.textContent = "재생";
 
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -573,7 +520,7 @@ A: 고마워요! 딱 맞춰 왔네요.`,
     }
 
     function speakLinesSequence(lines, index = 0, sessionId = ttsSessionId) {
-      if (sessionId !== ttsSessionId || isStopped || isPaused || !("speechSynthesis" in window)) return;
+      if (sessionId !== ttsSessionId || isStopped || !("speechSynthesis" in window)) return;
       if (!lines || lines.length === 0) return;
 
       if (Object.keys(speakerVoiceMap).length === 0) {
@@ -583,14 +530,12 @@ A: 고마워요! 딱 맞춰 왔네요.`,
       if (index >= lines.length) {
         currentLineIndex = 0;
         clearHighlight();
-        if (loopChk.checked && sessionId === ttsSessionId && !isStopped && !isPaused) {
+        if (sessionId === ttsSessionId && !isStopped) {
           loopTimer = setTimeout(() => {
-            if (sessionId === ttsSessionId && !isStopped && !isPaused) {
+            if (sessionId === ttsSessionId && !isStopped) {
               speakLinesSequence(lines, 0, sessionId);
             }
           }, 40);
-        } else {
-          playBtn.textContent = "재생";
         }
         return;
       }
@@ -630,13 +575,13 @@ A: 고마워요! 딱 맞춰 왔네요.`,
       utter.rate = isFirstSpeaker ? 1.04 : 1.07;
 
       utter.onend = () => {
-        if (sessionId === ttsSessionId && !isStopped && !isPaused) {
+        if (sessionId === ttsSessionId && !isStopped) {
           speakLinesSequence(lines, index + 1, sessionId);
         }
       };
 
       utter.onerror = () => {
-        if (sessionId === ttsSessionId && !isStopped && !isPaused) {
+        if (sessionId === ttsSessionId && !isStopped) {
           speakLinesSequence(lines, index + 1, sessionId);
         }
       };
@@ -656,8 +601,6 @@ A: 고마워요! 딱 맞춰 왔네요.`,
 
       currentLineIndex = idx;
       isStopped = false;
-      isPaused = false;
-      playBtn.textContent = "재생";
       buildSpeakerVoices(currentEnLines, currentItemNumber);
       speakLinesSequence(currentEnLines, idx, currentSession);
     }
@@ -666,10 +609,6 @@ A: 고마워요! 딱 맞춰 왔네요.`,
       const startIdx = fromStart ? 0 : currentLineIndex;
       startTtsFromLine(startIdx);
     }
-
-    playBtn.addEventListener("click", () => startTts(false));
-    pauseBtn.addEventListener("click", pauseTts);
-    stopBtn.addEventListener("click", stopTts);
 
     function appendFormattedLine(container, rawLine, className, showSpeaker = true) {
       const div = document.createElement("div");
