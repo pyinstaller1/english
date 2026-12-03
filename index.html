@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>스위치 1, 2, 3 학습기</title>
+  <title>세로 1열 스위치 학습기</title>
   <style>
     * { box-sizing: border-box; }
     body { font-family: sans-serif; margin: 0; padding: 0; background: #f4f6f9; }
@@ -13,39 +13,42 @@
       min-height: 100vh;
     }
 
-    /* 고정 스위치 영역 */
+    /* 고정 세로 1열 스위치 영역 */
     .switch-panel {
       position: fixed;
       top: 0;
       left: 0;
-      width: 240px;
+      width: 150px;
       height: 100vh;
+      overflow-y: auto;
       background: #ffffff;
       border-right: 2px solid #dbe2ea;
-      padding: 16px;
+      padding: 12px;
       z-index: 10;
     }
 
     .panel-title {
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: bold;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      text-align: center;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: 1fr;
+      gap: 6px;
     }
 
     button.sw {
-      padding: 12px 0;
+      width: 100%;
+      padding: 10px 0;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 6px;
       background: #fff;
       cursor: pointer;
       font-weight: bold;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     button.sw.active {
@@ -56,14 +59,14 @@
 
     /* 선택된 1개만 보여주는 영역 */
     .main-panel {
-      margin-left: 240px;
+      margin-left: 150px;
       flex: 1;
       padding: 24px;
       max-width: 860px;
     }
 
     .card {
-      display: none; /* 번호 누르기 전엔 숨김, 누르면 1개만 표시 */
+      display: none;
       background: #fff;
       border: 1px solid #dbe2ea;
       border-radius: 12px;
@@ -104,6 +107,7 @@
         position: static;
         width: 100%;
         height: auto;
+        max-height: 36vh;
         border-right: none;
         border-bottom: 2px solid #dbe2ea;
       }
@@ -117,12 +121,12 @@
 <body>
   <div class="layout">
     <aside class="switch-panel">
-      <div class="panel-title">스위치 선택</div>
+      <div class="panel-title">스위치 목록</div>
       <div class="grid" id="switchGrid"></div>
     </aside>
 
     <main class="main-panel">
-      <p id="guideText" style="color: #64748b;">1, 2, 3 중 하나를 누르면 해당 항목 1개만 표시됩니다.</p>
+      <p id="guideText" style="color: #64748b;">왼쪽 스위치를 누르면 해당 항목 1개만 표시됩니다.</p>
 
       <div class="card" id="itemCard">
         <div class="num" id="curNum"></div>
@@ -207,7 +211,7 @@
       }
     ];
 
-    const TOTAL = ITEMS.length; // 1, 2, 3 스위치 생성
+    const TOTAL = ITEMS.length;
     const guideText = document.getElementById("guideText");
     const itemCard = document.getElementById("itemCard");
     const player = document.getElementById("player");
