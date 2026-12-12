@@ -1416,6 +1416,14 @@ A: 고마워! 다음에 또 보자.`,
       };
     }
 
+    // 모바일에서 탭을 전환했다가 돌아오면 TTS 엔진 상태와 음성 목록을 다시 확인한다.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && "speechSynthesis" in window) {
+        window.speechSynthesis.resume();
+        buildSpeakerVoices(currentEnLines, currentItemNumber);
+      }
+    });
+
     function highlightSpeakingLine(idx) {
       document.querySelectorAll(".pair-block").forEach((el, i) => {
         el.classList.toggle("speaking", i === idx);
@@ -1495,18 +1503,32 @@ A: 고마워! 다음에 또 보자.`,
 
       utter.rate = isFirstSpeaker ? 1.04 : 1.07;
 
+      // Android Chrome: resume() 호출 후 발화하고, 문장 사이에 짧은 간격을 둔다.
+      // 모바일에서 onend 직후 다음 utterance를 즉시 넣으면 재생 큐가 멈추는 경우가 있다.
       utter.onend = () => {
         if (sessionId === ttsSessionId && !isStopped) {
-          speakLinesSequence(lines, index + 1, sessionId);
+          loopTimer = setTimeout(() => {
+            if (sessionId === ttsSessionId && !isStopped) {
+              speakLinesSequence(lines, index + 1, sessionId);
+            }
+          }, 180);
         }
       };
 
-      utter.onerror = () => {
+      utter.onerror = (event) => {
+        // 사용자가 중단한 경우에는 다음 문장으로 넘어가지 않는다.
+        if (event && (event.error === "canceled" || event.error === "interrupted")) return;
         if (sessionId === ttsSessionId && !isStopped) {
-          speakLinesSequence(lines, index + 1, sessionId);
+          loopTimer = setTimeout(() => {
+            if (sessionId === ttsSessionId && !isStopped) {
+              speakLinesSequence(lines, index + 1, sessionId);
+            }
+          }, 250);
         }
       };
 
+      // 일부 모바일 브라우저는 음성 엔진이 일시 정지 상태로 남는다.
+      window.speechSynthesis.resume();
       window.speechSynthesis.speak(utter);
     }
 
@@ -1518,6 +1540,7 @@ A: 고마워! 다음에 또 보자.`,
       clearTimeout(loopTimer);
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
       }
 
       currentLineIndex = idx;
